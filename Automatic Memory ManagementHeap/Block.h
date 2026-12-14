@@ -2,18 +2,23 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include "Typedesc.h"
 
 
 class Block
 {
 public:
+    
+
     size_t freeSpace();
-private :
-    
-    
+    size_t totalSpacee = 0;
     bool marked = false;
-    int size = 0;
+    size_t paylaodSize = 0;
     // pinter type should not matter i think note other idea about using the array idnex to popint to the next 
     Block* next = nullptr;
+    Block* splitBlock( size_t size);
+    
+    void assignObject(Typedesc* desc);
+private :
     
 };
