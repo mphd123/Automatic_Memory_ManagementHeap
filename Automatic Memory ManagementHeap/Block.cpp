@@ -11,13 +11,14 @@ Block::Block(size_t dataSpace)
     this->dataSpace = dataSpace;
 }
 
-void Block::assignObject(Typedesc* desc)
+void* Block::assignObject(Typedesc* desc)
 {
     void* payloadStart = ((uint8_t*) this) + sizeof(Block);
     this->dataSpace = desc->size;
-    desc->construct(payloadStart);
+    //desc->construct(payloadStart);
     // check if this works could be done smarter but I think its funny but have to make sure to interpret it depending if it is i nthe free list void* woulkd prob be better
-    this->next = reinterpret_cast<Block*>( desc);
+    //this->next = reinterpret_cast<Block*>( desc);
+    return payloadStart;
 }
 
 // ntoe returns the address of te split of block and nullptr when no success

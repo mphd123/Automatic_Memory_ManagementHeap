@@ -15,10 +15,11 @@ class Car
 {
         public:
          int price = 4;
+         std::string name = "Car";
 };
  void a()
 {
-    std::cout<<"Car example"<< std::endl;
+        std::cout<<"Car example"<< std::endl;
      
         std::vector<size_t> offsetsCar;
         Typedesc* td = new Typedesc(sizeof(Car),offsetsCar);
@@ -27,7 +28,9 @@ class Car
         void* mem = heap->alloc("car");
         
         // this waywithout the constructor in typedisc still thinking what is better
-        new (mem) Car;
+        Car* car = new (mem) Car;
+
+        std::cout<<car->price<< car->name<<std::endl;
         
         
         heap->printBlocks();

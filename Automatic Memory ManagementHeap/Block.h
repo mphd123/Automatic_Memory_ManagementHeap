@@ -26,7 +26,7 @@ public:
     Block* next = nullptr;
     Block* splitBlock( size_t sizeofwnatedObject);
     
-    void assignObject(Typedesc* desc);
+    void* assignObject(Typedesc* desc);
     Block* nextBlockAddress();
     
     bool isFreeBlock(Heap* heap);
