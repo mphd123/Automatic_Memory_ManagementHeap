@@ -1,8 +1,36 @@
 
-#include "Heap.h"
+#include <iostream>
+#include <ostream>
 
+#include "Heap.h"
+void a();
 int main(int argc, char* argv[])
 {
         Heap* heap = new Heap();
         heap->printBlocks();
+        a();
+}
+
+class Car
+{
+        public:
+         int price = 4;
+};
+ void a()
+{
+    std::cout<<"Car example"<< std::endl;
+     
+        std::vector<size_t> offsetsCar;
+        Typedesc* td = new Typedesc(sizeof(Car),offsetsCar);
+        Heap* heap = new Heap();
+        heap->registerType("car",td);
+        void* mem = heap->alloc("car");
+        
+        // this waywithout the constructor in typedisc still thinking what is better
+        new (mem) Car;
+        
+        
+        heap->printBlocks();
+        
+        
 }

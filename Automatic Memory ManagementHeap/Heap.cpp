@@ -59,6 +59,7 @@ getBlockResult Heap::getBlock(size_t size)
             return {lastBlock, currentBlock};
         }
 
+        lastBlock = currentBlock;
         currentBlock = currentBlock->next;
     }
     
