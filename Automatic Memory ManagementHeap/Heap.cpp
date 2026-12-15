@@ -2,21 +2,17 @@
 
 #include <iostream>
 
-void Heap::init()
-{
-    void*  heapstart = data;
-    Block* firstBlock =  new (heapstart) Block();
-    freelistStart = firstBlock;
-}
 
-void Heap::foreachHeap(void(* funcptr)(Block* block))
+
+
+void Heap::foreachHeap(void(* funcptr)( Heap* heap,Block* block))
 {
     void*  heapstart = data;
     void*  heapend = ((uint8_t*) heapstart) + sizeof(data);
     Block* currentBlock = static_cast<Block*>(heapstart);
     while (currentBlock != nullptr &&  currentBlock < ( heapend))
     {
-        funcptr(currentBlock);
+        funcptr(this,currentBlock);
 
         currentBlock = currentBlock->nextBlockAddress();
     }
@@ -67,4 +63,14 @@ getBlockResult Heap::getBlock(size_t size)
     }
     
     return {nullptr, nullptr};
+}
+
+void Heap::printBlocks()
+{
+    int static counter = 0;
+    foreachHeap([](Heap* heap,Block* b)
+    {
+        std::cout << counter << ": isFree= " <<b->isFreeBlock(heap) << b->toString() << std::endl ;
+        counter++;
+    });
 }

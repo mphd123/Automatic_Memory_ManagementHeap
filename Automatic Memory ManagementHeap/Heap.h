@@ -12,7 +12,8 @@ struct getBlockResult
 {
     Block* lastBlock;
     Block* targetBlock ;
-}
+};
+
 class Heap
 {
 public:
@@ -23,14 +24,22 @@ public:
     
     void registerType(std::string_view name, Typedesc* type);
     getBlockResult getBlock(size_t size);
-    
-private:
     uint8_t data[MaxSize/8]{};
     
-    void init();
+    Heap(){
+        void*  heapstart = data;
+        Block* firstBlock =  new (heapstart) Block(sizeof(data));
+        freelistStart = firstBlock;
+ 
+    }
+    
+    void printBlocks();
+private:
+    
+
  
     
-    void foreachHeap(void (*funcptr)(Block* block));
+    void foreachHeap(void(* funcptr)( Heap* heap,Block* block));
     
     
     

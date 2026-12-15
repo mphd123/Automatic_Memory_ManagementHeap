@@ -1,6 +1,8 @@
 
+#include "Heap.h"
+
 int main(int argc, char* argv[])
 {
-    
-    return 0;
+        Heap* heap = new Heap();
+        heap->printBlocks();
 }

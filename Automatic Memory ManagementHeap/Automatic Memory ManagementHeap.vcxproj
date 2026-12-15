@@ -155,7 +155,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Automatic_Memory_ManagementHeap.cpp" />
+    <ClCompile Include="Automatic Memory ManagementHeap.cpp" />
     <ClCompile Include="Block.cpp" />
     <ClCompile Include="Heap.cpp" />
     <ClCompile Include="Typedesc.cpp" />
