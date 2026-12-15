@@ -14,13 +14,14 @@ class Block
 public:
     
 
-    Block(size_t totalSpacee);
-    size_t freeSpace();
+    Block(size_t dataSpace);
+    
     // this should be the allcoated block size
-    size_t totalSpacee = 0;
-
+    size_t dataSpace = 0;
+ 
+    size_t totalSpace();
+    
     bool marked = false;
-    size_t paylaodSize = 0;
     // pinter type should not matter i think note other idea about using the array idnex to popint to the next 
     Block* next = nullptr;
     Block* splitBlock( size_t sizeofwnatedObject);

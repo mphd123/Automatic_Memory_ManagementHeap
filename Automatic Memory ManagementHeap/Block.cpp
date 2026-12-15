@@ -6,15 +6,15 @@
 #include <string>
 #include "Heap.h"
 
-Block::Block(size_t totalSpacee)
+Block::Block(size_t dataSpace)
 {
-    this->totalSpacee = totalSpacee;
+    this->dataSpace = dataSpace;
 }
 
 void Block::assignObject(Typedesc* desc)
 {
     void* payloadStart = ((uint8_t*) this) + sizeof(Block);
-    this->paylaodSize = desc->size;
+    this->dataSpace = desc->size;
     desc->construct(payloadStart);
     // check if this works could be done smarter but I think its funny but have to make sure to interpret it depending if it is i nthe free list void* woulkd prob be better
     this->next = reinterpret_cast<Block*>( desc);
@@ -23,15 +23,15 @@ void Block::assignObject(Typedesc* desc)
 // ntoe returns the address of te split of block and nullptr when no success
 Block* Block::splitBlock(size_t sizeofwnatedObject)
 {
-    this->paylaodSize = sizeofwnatedObject;
+    size_t oldSize = this->dataSpace;
     
-    if (freeSpace() >=  sizeof(Block) +1)
+    if (oldSize >=  sizeofwnatedObject + sizeof(Block) +1) // only split when one additional byte of data can be filled in 
     {
         void* nextBlockStart = ((uint8_t*) this) + sizeof(Block) + sizeofwnatedObject; 
         
         
-        Block* block =  new (nextBlockStart) Block(freeSpace() - sizeofwnatedObject);
-        this->totalSpacee = sizeof(Block) + sizeofwnatedObject;
+        Block* block =  new (nextBlockStart) Block(oldSize - sizeofwnatedObject);
+        this->dataSpace = sizeofwnatedObject;
         
         block->next = this->next;
         // itneressting idea would be to have two block classes one for occupied and one not to save memmory for this next
@@ -46,17 +46,17 @@ Block* Block::splitBlock(size_t sizeofwnatedObject)
     
 }
 
-size_t Block::freeSpace()
+
+
+size_t Block::totalSpace()
 {
-    return std::max(  totalSpacee - paylaodSize - sizeof(Block),std::size_t{0});
+    return this->dataSpace + sizeof(Block);
 }
-
-
 
 
 Block* Block::nextBlockAddress()
 {
-    return reinterpret_cast<Block*>(reinterpret_cast<uint8_t*>( this) + totalSpacee);
+    return reinterpret_cast<Block*>(reinterpret_cast<uint8_t*>( this) + totalSpace());
 }
 
 bool Block::isFreeBlock(Heap* heap)
@@ -72,7 +72,7 @@ void Block::mergewithNextneighbourBlock(Heap* heap)
     if (nextBlock != nullptr && nextBlock->isFreeBlock(heap))
     {
         
-        this->totalSpacee += nextBlock->totalSpacee;
+        this->dataSpace += nextBlock->dataSpace;
         delete nextBlock;
         
     }
@@ -81,7 +81,7 @@ void Block::mergewithNextneighbourBlock(Heap* heap)
 std::string Block::toString()
 {
     std::stringstream ss("");
-    ss << " Block{" << "marked= " << marked  << " totalSpacee= " << totalSpacee << " freeSpace= " << freeSpace() << " payloadpace= " << paylaodSize << "}";
+    ss << " Block{" << "marked= " << marked  << " totalSpace= " << totalSpace() << " dataSpace= " << dataSpace << "}";
     
     return ss.str();
 }
