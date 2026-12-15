@@ -8,6 +8,8 @@ void Block::assignObject(Typedesc* desc)
     void* payloadStart = ((uint8_t*) this) + sizeof(Block);
     this->paylaodSize = desc->size;
     desc->construct(payloadStart);
+    // check if this works could be done smarter but i think its funny but have to make sure to interpret it depending if it is i nthe free list
+    this->next = reinterpret_cast<Block*>( desc);
 }
 
 // ntoe returns the address of te split of block and nullptr when no success
@@ -21,6 +23,7 @@ Block* Block::splitBlock(size_t size)
         Block* block =  new (nextBlockStart) Block();
         block->next = this->next;
         // itneressting idea would be to have two block classes one for occupied and one not to save memmory for this next
+        // addendum use nex t to point at the typedesc when Block is not in free list
         this->next = block;
         return block;
     }
