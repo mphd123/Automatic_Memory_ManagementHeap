@@ -24,6 +24,7 @@ public:
     
     void registerType(std::string_view name, Typedesc* type);
     getBlockResult getBlock(size_t size);
+    
     uint8_t data[MaxSize/8]{};
     
     Heap(){

@@ -38,7 +38,7 @@ void* Heap::alloc(std::string_view name)
     try
     {
         if (res.lastBlock != nullptr) res.lastBlock->next = res.targetBlock->next;
-        else freelistStart = res.targetBlock;
+        if (res.targetBlock == freelistStart) freelistStart = res.targetBlock->next;
         return res.targetBlock->assignObject(typedesc);
     }catch (std::runtime_error& e)
     {
@@ -50,29 +50,34 @@ void* Heap::alloc(std::string_view name)
 }
 
 // note getBlock is only used in alloc
-// first find
+// best fit 
 getBlockResult Heap::getBlock(size_t size)
 {
     //Block firstBlock = *freelistStart; // this seemed to cause issues 
     Block* firstBlock = freelistStart;
     
-    Block* lastBlock = nullptr;
+    Block* prevofBestBlock = nullptr;
     Block* currentBlock = firstBlock;
+    Block* lastBlock = nullptr;
+    Block* bestfitBlock = nullptr;
     while (currentBlock != nullptr)
     {
-        // check if it is worth it to create a new Block 
-        if (currentBlock->dataSpace >= size + sizeof(Block) +1)
+        
+        if ( (currentBlock->dataSpace >= size &&  ( bestfitBlock == nullptr || currentBlock->dataSpace < bestfitBlock->dataSpace) ) )
         {
-            // remidner the split of block should be referenced in the next of the current pointer 
-            Block*  secondBlock = currentBlock->splitBlock(size );
-            return {lastBlock, currentBlock};
+            prevofBestBlock = lastBlock;
+            bestfitBlock = currentBlock;
         }
-
+        
         lastBlock = currentBlock;
         currentBlock = currentBlock->next;
     }
-    
-    return {nullptr, nullptr};
+    if (bestfitBlock == nullptr) return {nullptr, nullptr};
+    // check if it is worth it to create a new Block 
+    if (bestfitBlock->dataSpace >= size + sizeof(Block) + 1)
+        bestfitBlock->splitBlock(size);
+
+    return {prevofBestBlock, bestfitBlock};
 }
 
 void Heap::printBlocks()
