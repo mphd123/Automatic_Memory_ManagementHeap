@@ -8,7 +8,7 @@ void Block::assignObject(Typedesc* desc)
     void* payloadStart = ((uint8_t*) this) + sizeof(Block);
     this->paylaodSize = desc->size;
     desc->construct(payloadStart);
-    // check if this works could be done smarter but i think its funny but have to make sure to interpret it depending if it is i nthe free list
+    // check if this works could be done smarter but I think its funny but have to make sure to interpret it depending if it is i nthe free list void* woulkd prob be better
     this->next = reinterpret_cast<Block*>( desc);
 }
 
@@ -36,7 +36,16 @@ Block* Block::splitBlock(size_t size)
 
 size_t Block::freeSpace()
 {
-    return std::max(  totalSpacee - paylaodSize - sizeof(Block),std::size_t{0});
+    return std::max(  totalSpacee() - paylaodSize - sizeof(Block),std::size_t{0});
+}
+
+size_t Block::totalSpacee()
+{
+    return std::max(   paylaodSize + sizeof(Block),std::size_t{0});
 }
 
 
+Block* Block::nextBlockAddress()
+{
+    return reinterpret_cast<Block*>(reinterpret_cast<uint8_t*>( this) + totalSpacee());
+}

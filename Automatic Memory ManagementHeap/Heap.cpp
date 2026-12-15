@@ -2,6 +2,27 @@
 
 #include <iostream>
 
+void Heap::init()
+{
+    void*  heapstart = data;
+    Block* firstBlock =  new (heapstart) Block();
+    freelistStart = firstBlock;
+}
+
+void Heap::foreachHeap(void(* funcptr)(Block* block))
+{
+    void*  heapstart = data;
+    void*  heapend = ((uint8_t*) heapstart) + sizeof(data);
+    Block* currentBlock = static_cast<Block*>(heapstart);
+    while (currentBlock != nullptr &&  currentBlock < ( heapend))
+    {
+        funcptr(currentBlock);
+
+        currentBlock = currentBlock->nextBlockAddress();
+    }
+    
+}
+
 void Heap::registerType(std::string_view name, Typedesc* type)
 {
     types.insert({name, type});

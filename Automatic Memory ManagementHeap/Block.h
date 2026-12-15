@@ -11,7 +11,8 @@ public:
     
 
     size_t freeSpace();
-    size_t totalSpacee = 0;
+    size_t totalSpacee();
+
     bool marked = false;
     size_t paylaodSize = 0;
     // pinter type should not matter i think note other idea about using the array idnex to popint to the next 
@@ -19,6 +20,7 @@ public:
     Block* splitBlock( size_t size);
     
     void assignObject(Typedesc* desc);
+    Block* nextBlockAddress();
 private :
     
 };

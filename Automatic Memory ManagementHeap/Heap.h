@@ -25,7 +25,12 @@ public:
     getBlockResult getBlock(size_t size);
     
 private:
-    uint8_t data[MaxSize/8]{} ;
+    uint8_t data[MaxSize/8]{};
+    
+    void init();
+ 
+    
+    void foreachHeap(void (*funcptr)(Block* block));
     
     
     
