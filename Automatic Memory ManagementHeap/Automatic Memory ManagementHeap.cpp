@@ -9,7 +9,7 @@ int main(int argc, char* argv[])
 {
         Heap* heap = new Heap();
         heap->printBlocks();
-        a();
+        //a();
         b();
 }
 
@@ -24,10 +24,10 @@ class Car
      std::cout<<"Car example"<< std::endl;
      
      std::vector<size_t> offsetsCar;
-     Typedesc* td = new Typedesc(sizeof(Car),offsetsCar);
+     Typedesc* td = new Typedesc("car",sizeof(Car),offsetsCar);
      Heap* heap = new Heap();
-     heap->registerType("car",td);
-     void* mem = heap->alloc("car");
+     heap->registerType(td->name,td);
+     void* mem = heap->alloc(td->name);
         
      // this waywithout the constructor in typedisc still thinking what is better
      Car* car = new (mem) Car;
@@ -52,13 +52,13 @@ void b()
         std::cout<<"Object with pointer example"<< std::endl;
         std::vector<size_t> offsetsPerson{offsetof(Person,knownPerson)};
 
-        Typedesc* td = new Typedesc(sizeof(Person),offsetsPerson);
+        Typedesc* td = new Typedesc("p", sizeof(Person),offsetsPerson);
        
        Heap* heap = new Heap();
-       heap->registerType("p",td);
-       void* mem = heap->alloc("p");
+       heap->registerType(td->name,td);
+       void* mem = heap->alloc(td->name);
        Person* p1 = new (mem) Person;
-       void* mem2 = heap->alloc("p");
+       void* mem2 = heap->alloc(td->name);
        Person* p2 = new (mem2) Person;
        p1->knownPerson = p2;
        p2->id = 1;
@@ -66,6 +66,8 @@ void b()
        heap->printBlocks();
        std::cout<<"p1 id="<<  p1->id << " next id "<<  p1->knownPerson->id <<std::endl;
        std::cout<<"p2 id="<<  p2->id <<" next known Person pointer "<<p2->knownPerson <<std::endl;
+       std::cout<<"dump"<< std::endl;
+       heap->dump();
  
  
  }

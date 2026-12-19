@@ -17,7 +17,7 @@ void* Block::assignObject(Typedesc* desc)
     this->dataSpace = desc->size;
     //desc->construct(payloadStart);
     // check if this works could be done smarter but I think its funny but have to make sure to interpret it depending if it is i nthe free list void* woulkd prob be better
-    //this->next = reinterpret_cast<Block*>( desc);
+    this->next = reinterpret_cast<Block*>( desc);
     return payloadStart;
 }
 
@@ -60,11 +60,21 @@ Block* Block::nextBlockAddress()
     return reinterpret_cast<Block*>(reinterpret_cast<uint8_t*>( this) + totalSpace());
 }
 
+// i did it with  return  reinterpret_cast<uint8_t*>( this) >= reinterpret_cast<uint8_t*>(heap->data) && 
+// (reinterpret_cast<uint8_t*>( this) <  (reinterpret_cast<uint8_t*>( heap->data) + sizeof(heap->data)));
+// but this only checks where it is for a non free this is stupid 
 bool Block::isFreeBlock(Heap* heap)
 {
-
-    return  reinterpret_cast<uint8_t*>( this) >= reinterpret_cast<uint8_t*>(heap->data) && 
-        (reinterpret_cast<uint8_t*>( this) <  (reinterpret_cast<uint8_t*>( heap->data) + sizeof(heap->data)));
+    // if next is a nullpointer or an obejct inside the heap it is a free lsit as for used it points to the typedesc
+    if ( this->next == nullptr ||(
+        reinterpret_cast<uint8_t*>( this->next) >= reinterpret_cast<uint8_t*>(heap->data) && 
+        (reinterpret_cast<uint8_t*>( this->next) <  (reinterpret_cast<uint8_t*>( heap->data) + sizeof(heap->data)))))
+    {
+        return true;
+    }
+    
+        return false;
+    
 }
 
 void Block::mergewithNextneighbourBlock(Heap* heap)
@@ -77,6 +87,19 @@ void Block::mergewithNextneighbourBlock(Heap* heap)
         delete nextBlock;
         
     }
+}
+
+std::vector<Block*> Block::getVecotrs()
+{
+    uint8_t* base = reinterpret_cast<uint8_t*>( this) + sizeof(Block);
+    std::vector<Block*> returns = std::vector<Block*>();
+    Typedesc* desc =  reinterpret_cast<Typedesc*>( this->next);
+    for ( size_t offset : desc->pointerOffsets)
+    {
+        void* child =  *reinterpret_cast<uint8_t**>( base + offset);
+        if (child != nullptr)returns.push_back(reinterpret_cast<Block*>(static_cast<uint8_t*>(child) - sizeof(Block))); 
+    }
+    return returns;
 }
 
 std::string Block::toString()

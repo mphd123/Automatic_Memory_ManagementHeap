@@ -1,15 +1,19 @@
 ﻿#pragma once
+#include <string>
 #include <vector>
 
 class Typedesc
 {
 public:
-    Typedesc(size_t size, const std::vector<size_t>& pointer_offsets)
-        : size(size),
+    std::string name;
+    Typedesc( std::string name,size_t size, const std::vector<size_t>& pointer_offsets)
+        : name(name),
+          size(size),
           pointerOffsets(pointer_offsets)
     {
     }
 
+    
     size_t size;                       
     std::vector<size_t> pointerOffsets; 
     

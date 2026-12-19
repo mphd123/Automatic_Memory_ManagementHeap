@@ -1,7 +1,8 @@
 ﻿#include "Heap.h"
 
+#include <iomanip>
 #include <iostream>
-
+#include <sstream>
 
 
 
@@ -88,4 +89,59 @@ void Heap::printBlocks()
         std::cout << counter << ": isFree= " <<b->isFreeBlock(heap) << b->toString() << std::endl ;
         counter++;
     });
+}
+
+void Heap::mark()
+{
+}
+
+void Heap::sweep()
+{
+}
+
+
+void Heap::gc(std::vector<size_t>)
+{
+}
+
+void Heap::dump()
+{
+    static std::vector<Block*> liveBlocks;
+    static std::vector<Block*> freeBlocks;
+    std::stringstream ss("");
+    foreachHeap([](Heap* heap,Block* b)
+    {
+        if (b->isFreeBlock(heap))
+        {
+            freeBlocks.push_back(b);
+        }
+        else
+        {
+            liveBlocks.push_back(b);
+        }
+    });
+    ss << "LiveBlocks= " << liveBlocks.size() << std::endl;
+    for (auto live_block : liveBlocks)
+    {
+      
+        void* payloadStart = ((uint8_t*) live_block) + sizeof(Block);
+        const uint8_t* bytes = reinterpret_cast<const uint8_t*>(payloadStart);
+        ss << "address = "  << live_block << " ObjectType = "  <<  reinterpret_cast<Typedesc*>(live_block->next)->name<< " first 8 bytes = ";
+        ss << std::hex << std::setw(2) << std::setfill('0');
+        for (int i = 0; i < 8; ++i)
+        {
+                ss<< static_cast<int>(bytes[i]) << ' '; 
+        }
+        ss << std::dec << std::setfill(' ');
+        ss << " livepointers = { ";
+        for (Block* b : live_block->getVecotrs())
+        {
+            ss << std::hex << std::setfill('0');
+            ss  << b << std::endl;
+        }  
+        ss << std::dec << std::setfill(' ');
+        ss<< " }" << std::endl;
+    }
+    std::cout<<ss.str()<<std::endl;
+    ss.str("");
 }

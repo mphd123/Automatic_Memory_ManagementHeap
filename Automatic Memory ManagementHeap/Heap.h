@@ -34,6 +34,11 @@ public:
  
     }
     
+    void mark();
+    void sweep();
+    void dump();
+    void gc(std::vector<size_t>);
+    
     void printBlocks();
 private:
     

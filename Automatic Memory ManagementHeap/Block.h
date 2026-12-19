@@ -33,6 +33,8 @@ public:
     void mergewithNextneighbourBlock(Heap* heap);
     
     std::string toString();
+
+    std::vector<Block*> getVecotrs();
 private :
     
 };
