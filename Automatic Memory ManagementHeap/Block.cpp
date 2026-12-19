@@ -77,14 +77,20 @@ bool Block::isFreeBlock(Heap* heap)
     
 }
 
+
+
 void Block::mergewithNextneighbourBlock(Heap* heap)
 {
     Block* nextBlock = nextBlockAddress();
-    if (nextBlock != nullptr && nextBlock->isFreeBlock(heap))
+    if (nextBlock != nullptr && 
+        reinterpret_cast<uint8_t*>( nextBlock) >= reinterpret_cast<uint8_t*>(heap->data) && 
+        reinterpret_cast<uint8_t*>( nextBlock) <  reinterpret_cast<uint8_t*>( heap->data) + sizeof(heap->data) &&
+        nextBlock->isFreeBlock(heap)
+        )
     {
         
-        this->dataSpace += nextBlock->dataSpace;
-        delete nextBlock;
+        this->dataSpace += nextBlock->dataSpace + sizeof(Block);
+        //delete nextBlock; // still ahve to check how toe decosntrcutor of an object can be called idea pass it to the typedesc but this owuld not allign with the signatures lsited but it should not matter for the type of things the task uses to demo 
         
     }
 }

@@ -25,6 +25,7 @@ void Heap::registerType(std::string_view name, Typedesc* type)
     types.insert({name, type});
 }
 
+// note returs the poitner to the start of data
 void* Heap::alloc(std::string_view name)
 {
     Typedesc* typedesc = types.at(name);
@@ -91,17 +92,78 @@ void Heap::printBlocks()
     });
 }
 
-void Heap::mark()
+void Heap::mark(std::vector<void*> roots)
 {
+
+    for (auto root : roots)
+    {
+        Block* block = reinterpret_cast<Block*>(reinterpret_cast<uint8_t*>(root) - sizeof(Block));
+        markBlock(block);
+    }
+    
+}
+
+void Heap::markBlock(Block* block)
+{
+    if (block->marked) return;
+    block->marked = true;
+    std::vector<Block*> chidlren = block->getVecotrs();
+    for (Block* child : chidlren)
+    {
+        markBlock(child);
+    }
 }
 
 void Heap::sweep()
 {
+
+    // does after the walk as to avoid messing with the for each
+    static std::vector<Block*> tobemerged =  std::vector<Block*>();
+    
+    foreachHeap([](Heap* heap,Block* b)
+    {
+        
+        if (!b->marked)
+        {
+            tobemerged.push_back(b);
+        }
+        b->marked = false;
+        
+    });
+    
+    Block* lastBlock = nullptr;
+    freelistStart = nullptr;
+    for (auto block : tobemerged)
+    {
+        
+        if (freelistStart == nullptr) freelistStart = block;
+        
+        if (lastBlock !=nullptr  && lastBlock->nextBlockAddress() == block)
+        {
+            lastBlock->next = nullptr;
+            lastBlock->mergewithNextneighbourBlock(this);
+        } else if ( lastBlock !=nullptr)
+        {
+            lastBlock->next = block;
+            lastBlock = block;
+        }
+        else 
+        {
+            lastBlock = block;
+        }
+        
+    }
+    if (lastBlock != nullptr)lastBlock->next = nullptr;
+    tobemerged.clear();
+    
 }
 
 
-void Heap::gc(std::vector<size_t>)
+void Heap::gc(std::vector<void*> roots)
 {
+    mark(roots);
+    sweep();
+    
 }
 
 void Heap::dump()

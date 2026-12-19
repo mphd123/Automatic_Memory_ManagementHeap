@@ -34,10 +34,11 @@ public:
  
     }
     
-    void mark();
+    void mark(std::vector<void*> roots);
+    void markBlock(Block* block);
     void sweep();
     void dump();
-    void gc(std::vector<size_t>);
+    void gc(std::vector<void*>);
     
     void printBlocks();
 private:
